@@ -215,7 +215,8 @@ let share = {};
 function refreshShare() {
   const code = Codec.encode(me.seen, me.name);
   const n = me.seen.size;
-  const link = location.origin + location.pathname + "#" + code;
+  // Au retour de la page d'aide, l'adresse finit par index.html : inutile dans le lien.
+  const link = location.origin + location.pathname.replace(/\/index\.html$/, "/") + "#" + code;
   const boast = `J'ai vu ${n} film${n > 1 ? "s" : ""} sur ${TOTAL} au Bingo du PIFFF.`;
   share = { link, code, boast };
   share.text = online ? `${boast} Et toi ?\n${link}` : `${boast} Mon code à coller dans l'appli :\n${share.code}`;

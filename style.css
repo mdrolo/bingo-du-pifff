@@ -74,6 +74,16 @@ main li:has(input:checked) { background: var(--ink); color: var(--giallo); borde
 
 footer { padding-block: 3rem 5rem; }
 footer p { max-width: 44rem; }
+footer a, .aide main a { color: inherit; font-weight: 700; text-underline-offset: .2em; }
+footer a:hover, .aide main a:hover { color: var(--blood); }
+
+/* Page d'aide : texte suivi, sans les colonnes ni les lignes de la liste de films */
+.aide h1 { font-size: clamp(2.75rem, 8vw, 6rem); }
+.aide main section { max-width: 44rem; }
+.aide main ul { columns: auto; list-style: square; padding-left: 1.25rem; }
+.aide main li { display: list-item; border: 0; margin-bottom: .5rem; }
+.aide main p { margin: 0 0 .75rem; }
+.aide main ul + p { margin-top: .75rem; }
 
 dialog { width: min(52rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 1.5rem); border: 4px solid var(--ink); background: var(--giallo); color: var(--ink); padding: 1.25rem; }
 #import { width: min(34rem, calc(100vw - 1.5rem)); }

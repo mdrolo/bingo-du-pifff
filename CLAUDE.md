@@ -17,6 +17,7 @@ Application web statique : chacun coche les films passés au festival (PIFFF) qu
 ## Fichiers
 
 - `app.js` : liste, comparaison, partage, image du score.
+- `aide.html` : mode d'emploi, données personnelles, mentions légales. À mettre à jour si l'appli stocke ou transmet autre chose, ou change d'hébergeur.
 - `imdb.js` : fiches IMDb. `liens.js` : films renvoyés vers un autre site.
 - `outils/` : association et vérification des fiches IMDb, inutile en ligne.
 
