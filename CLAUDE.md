@@ -10,7 +10,7 @@ Application web statique : chacun coche les films passés au festival (PIFFF) qu
 
 ## Règles à ne pas casser
 
-- `films.js` : la position d'un film est son identifiant dans les codes partagés, `imdb.js`, `liens.js` et les listes enregistrées. Ne jamais réordonner ni supprimer une ligne. Ajouter à la fin.
+- `films.js` : la position d'un film est son identifiant dans les codes partagés, `imdb.js`, `liens.js`, `affiches.js` et les listes enregistrées. Ne jamais réordonner ni supprimer une ligne. Ajouter à la fin.
 - `codec.js` : ne jamais modifier une ligne existante d'`EDITIONS`. Les codes déjà partagés doivent rester lisibles, ceux du premier format compris (`decodeFirst`).
 - Ne pas inventer d'identifiant IMDb : passer par `outils/imdb.mjs` ou vérifier la fiche.
 
@@ -19,6 +19,7 @@ Application web statique : chacun coche les films passés au festival (PIFFF) qu
 - `app.js` : liste, comparaison, partage, image du score.
 - `aide.html` : mode d'emploi, données personnelles, mentions légales. À mettre à jour si l'appli stocke ou transmet autre chose, ou change d'hébergeur.
 - `imdb.js` : fiches IMDb. `liens.js` : films renvoyés vers un autre site.
+- `affiches.js` : affiches chargées depuis TMDB, au survol (souris, clavier) ou par le bouton « Affiche » (tactile). Rempli par `outils/affiches.mjs`. Aucune image ne doit se charger sans action du visiteur : `aide.html` le promet.
 - `outils/` : association et vérification des fiches IMDb, inutile en ligne.
 
 ## Vérifier
@@ -30,5 +31,5 @@ Application web statique : chacun coche les films passés au festival (PIFFF) qu
 
 - `origin` = Forgejo, pour le développement : `git push` lance les tests (`.forgejo/workflows/test.yml`).
 - `github` = production : `git push github main` teste puis publie sur GitHub Pages (`.github/workflows/pages.yml`). Ne le faire qu'avec l'accord explicite de l'utilisateur, après des tests réussis sur Forgejo.
-- Ne pas versionner le PDF scanné ni `outils/imdb-infos.js` (voir `.gitignore`).
+- Ne pas versionner le PDF scanné ni `outils/imdb-infos.js` ni le jeton `outils/.tmdb-token` (voir `.gitignore`).
 - Messages de commit en français.

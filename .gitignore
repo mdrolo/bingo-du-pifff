@@ -2,3 +2,5 @@
 *.pdf
 # Extrait des données IMDb, réservé à un usage personnel
 outils/imdb-infos.js
+# Jeton d'accès TMDB, secret
+outils/.tmdb-*

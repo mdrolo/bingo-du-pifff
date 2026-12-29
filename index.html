@@ -83,11 +83,20 @@
   </form>
 </dialog>
 
+<div id="hover-poster" class="hover-poster" aria-hidden="true" hidden></div>
+
+<dialog id="poster" aria-labelledby="poster-title">
+  <form method="dialog"><h2 id="poster-title"></h2><button class="quiet">Fermer</button></form>
+  <p id="poster-status" role="status"></p>
+  <div id="poster-image"></div>
+</dialog>
+
 <div id="toast" class="toast" role="status" hidden><span></span><button type="button">Annuler</button></div>
 
 <script src="films.js"></script>
 <script src="imdb.js"></script>
 <script src="liens.js"></script>
+<script src="affiches.js"></script>
 <script src="codec.js"></script>
 <script src="app.js"></script>
 </body>

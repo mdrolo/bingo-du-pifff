@@ -66,7 +66,14 @@ function row(f) {
   const { site, href, title } = filmLink(f);
   const link = el("a", { className: "imdb", href, title, target: "_blank", rel: "noopener noreferrer", textContent: site });
   link.setAttribute("aria-label", `${site} : ${f.title}`);
-  const li = el("li", {}, el("label", { className: "film" }, box, text, el("span", { className: "year", textContent: f.year })), link);
+  const li = el("li", {}, el("label", { className: "film" }, box, text, el("span", { className: "year", textContent: f.year })));
+  if (AFFICHES[f.id]) {
+    // Visible seulement sur écran tactile : ailleurs, l'affiche vient au survol.
+    const button = el("button", { type: "button", className: "show-poster", textContent: "Affiche" });
+    button.setAttribute("aria-label", `Affiche : ${f.title}`);
+    li.append(button);
+  }
+  li.append(link);
   li.id = `film-${f.id}`;
   return li;
 }
@@ -88,6 +95,7 @@ function renderList() {
     ul.append(row(f));
   }
   if (!shown.length) out.append(el("p", { className: "empty", textContent: words.length ? "Aucun film ne correspond à cette recherche dans l'affichage choisi." : "Aucun film dans cet affichage pour l'instant." }));
+  hidePoster();
   $("list").replaceChildren(out);
 }
 
@@ -150,6 +158,69 @@ $("wall").addEventListener("click", (e) => {
 });
 // Deux onglets ouverts : le plus récent fait foi.
 addEventListener("storage", (e) => { if (e.key === KEY || e.key === null) { load(); render(); } });
+
+/* Affiches : chargées depuis TMDB, une par une, seulement quand on les demande */
+const posterImage = (id, alt) => el("img", { alt, width: 342, height: 513, referrerPolicy: "no-referrer", src: `https://image.tmdb.org/t/p/w342/${AFFICHES[id]}` });
+const canHover = matchMedia("(hover: hover)");
+let posterTimer, posterRow = null;
+function hidePoster() {
+  clearTimeout(posterTimer);
+  posterRow = null;
+  $("hover-poster").hidden = true;
+}
+function hoverPoster(li, delay) {
+  if (li === posterRow) return;
+  hidePoster();
+  const id = li.querySelector("input").dataset.id;
+  if (!AFFICHES[id]) return;
+  posterRow = li;
+  posterTimer = setTimeout(() => {
+    const img = posterImage(id, "");
+    // Rien ne s'affiche tant que l'image n'est pas là, ni si elle est introuvable.
+    img.onload = () => {
+      if (posterRow !== li || !li.isConnected) return;
+      const box = $("hover-poster");
+      box.replaceChildren(img);
+      box.hidden = false;
+      const r = li.getBoundingClientRect(), w = box.offsetWidth, h = box.offsetHeight, gap = 8;
+      const width = document.documentElement.clientWidth;
+      const beside = r.right + gap + w <= width ? r.right + gap : r.left - gap - w;
+      const fits = beside >= 0;
+      const top = fits ? r.top + r.height / 2 - h / 2 : r.bottom + gap + h <= innerHeight ? r.bottom + gap : r.top - gap - h;
+      box.style.left = `${fits ? beside : Math.max(gap, r.right - w)}px`;
+      box.style.top = `${Math.max(gap, Math.min(top, innerHeight - h - gap))}px`;
+    };
+  }, delay);
+}
+$("list").addEventListener("mouseover", (e) => {
+  if (!canHover.matches) return;
+  const film = e.target.closest(".film");
+  if (film) hoverPoster(film.parentElement, 250); else hidePoster();
+});
+$("list").addEventListener("mouseleave", hidePoster);
+$("list").addEventListener("focusin", (e) => {
+  if (canHover.matches && e.target.matches("input:focus-visible")) hoverPoster(e.target.closest("li"), 400);
+});
+$("list").addEventListener("focusout", hidePoster);
+// Une affiche encore en attente est gardée : la touche Tab fait souvent défiler la page.
+addEventListener("scroll", () => { if (!$("hover-poster").hidden) hidePoster(); }, { passive: true });
+addEventListener("keydown", (e) => { if (e.key === "Escape") hidePoster(); });
+
+$("list").addEventListener("click", (e) => {
+  if (!e.target.matches(".show-poster")) return;
+  const f = films[e.target.closest("li").querySelector("input").dataset.id];
+  const img = posterImage(f.id, `Affiche de ${f.title}`);
+  $("poster-title").textContent = f.title;
+  $("poster-status").textContent = "Chargement…";
+  $("poster-image").replaceChildren(img);
+  img.hidden = true;
+  // Une image demandée plus tôt ne doit pas toucher au message de la suivante.
+  img.onload = () => { if (img.isConnected) { img.hidden = false; $("poster-status").textContent = ""; } };
+  img.onerror = () => { if (img.isConnected) $("poster-status").textContent = "Affiche indisponible pour le moment."; };
+  $("poster").showModal();
+});
+// Toucher en dehors de l'affiche la ferme.
+$("poster").addEventListener("click", (e) => { if (e.target === $("poster")) $("poster").close(); });
 
 /* Remplacement, avec retour arrière */
 let toastTimer;
