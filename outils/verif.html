@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Vérification des fiches IMDb</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  .masthead h1 { font-size: clamp(2.75rem, 7vw, 5rem); }
+  .masthead .score { font-size: clamp(2.75rem, 7vw, 5rem); }
+  header .intro { margin: 0 0 1rem; }
+  .file { background: var(--pale); border-block: 2px solid var(--ink); padding: .75rem 1rem; margin-bottom: 1.5rem; }
+  .file p { margin: 0 0 .5rem; }
+  main ul { columns: auto; }
+  main li, main li:has(input:checked) { display: grid; grid-template-columns: 1fr; gap: .5rem 1.5rem; padding: .9rem 0; background: none; color: inherit; }
+  main li.done { background: var(--pale); padding-inline: .75rem; }
+  @media (min-width: 60rem) { main li { grid-template-columns: 1fr 1fr 23rem !important; } }
+  main p { margin: 0; }
+  main b { font-size: 1.1875rem; }
+  .diff { background: var(--white); box-shadow: 0 0 0 3px var(--white); }
+  .note { grid-column: 1 / -1; font-weight: 700; color: var(--blood); }
+  .state { font-weight: 700; }
+  main li form { display: grid; grid-template-columns: 1fr auto; gap: .5rem; margin-top: .5rem; }
+  main .error { margin: 0; grid-column: 1 / -1; }
+  main .error:empty { display: none; }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+<header>
+  <div class="masthead">
+    <h1>Vérification des fiches IMDb</h1>
+    <p class="score" aria-live="polite"><span id="done">0</span><span class="total" id="total"></span></p>
+  </div>
+  <p class="intro">Pour chaque film : la liste du PIFFF, puis la fiche IMDb retenue. Ce qui diffère est surligné en blanc.</p>
+  <section class="file" id="file" aria-label="Enregistrer les corrections">
+    <p id="file-text"></p>
+    <div class="row">
+      <button type="button" class="primary" id="download">Télécharger imdb.js</button>
+      <button type="button" class="quiet" id="forget">Annuler mes corrections</button>
+    </div>
+  </section>
+</header>
+<div class="tools">
+  <input type="search" id="search" placeholder="Titre, cinéaste ou année" aria-label="Chercher un film" autocomplete="off">
+  <select id="group" aria-label="Fiches affichées"></select>
+  <select id="state" aria-label="État">
+    <option value="todo">À vérifier</option>
+    <option value="done">Vérifiées</option>
+    <option value="all">Toutes</option>
+  </select>
+</div>
+<main><ul id="list"></ul></main>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script src="../films.js"></script>
+<script src="../imdb.js"></script>
+<script src="../liens.js"></script>
+<script src="imdb-infos.js"></script>
+<script src="verif.js"></script>
+</body>
+</html>

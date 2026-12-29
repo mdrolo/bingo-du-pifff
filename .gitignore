@@ -1,0 +1,4 @@
+# Scan du programme : document du festival, à ne pas republier
+*.pdf
+# Extrait des données IMDb, réservé à un usage personnel
+outils/imdb-infos.js

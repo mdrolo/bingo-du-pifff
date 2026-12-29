@@ -1,0 +1,32 @@
+# Bingo du PIFFF
+
+Application web statique : chacun coche les films passés au festival (PIFFF) qu'il a vus, puis partage son score. Interface et commentaires en français. Présentation et usage : voir `README.md`.
+
+## Contraintes
+
+- Aucun stockage côté serveur. La liste vit dans `localStorage`, le partage passe par un code placé après le `#` du lien.
+- Pas de dépendance, pas d'étape de build. L'appli doit marcher en ouvrant `index.html` depuis le disque : scripts classiques, pas de modules ES.
+- Les textes venant d'un code partagé (le pseudo) s'affichent avec `textContent`, jamais `innerHTML`.
+
+## Règles à ne pas casser
+
+- `films.js` : la position d'un film est son identifiant dans les codes partagés, `imdb.js`, `liens.js` et les listes enregistrées. Ne jamais réordonner ni supprimer une ligne. Ajouter à la fin.
+- `codec.js` : ne jamais modifier une ligne existante d'`EDITIONS`. Les codes déjà partagés doivent rester lisibles, ceux du premier format compris (`decodeFirst`).
+- Ne pas inventer d'identifiant IMDb : passer par `outils/imdb.mjs` ou vérifier la fiche.
+
+## Fichiers
+
+- `app.js` : liste, comparaison, partage, image du score.
+- `imdb.js` : fiches IMDb. `liens.js` : films renvoyés vers un autre site.
+- `outils/` : association et vérification des fiches IMDb, inutile en ligne.
+
+## Vérifier
+
+- `node codec.test.js` après toute modification de `codec.js` ou `films.js`.
+- Contrôler l'affichage à 390 px et 1280 px de large.
+
+## Git
+
+- `origin` lit Forgejo et pousse vers Forgejo et GitHub.
+- Ne pas versionner le PDF scanné ni `outils/imdb-infos.js` (voir `.gitignore`).
+- Messages de commit en français.

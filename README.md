@@ -1,0 +1,30 @@
+# Bingo du PIFFF
+
+Application web statique : pas de serveur, pas de compte, pas de dépendance, pas d'étape de build.
+
+- **Essayer** : ouvrir `index.html`.
+- **Mettre en ligne** : déposer le dossier sur n'importe quel hébergement statique en HTTPS. Les liens de partage ne fonctionnent qu'une fois la page en ligne ; ouverte depuis le disque, l'appli partage le code.
+- **Tester le format de code** : `node codec.test.js`
+
+## Partage
+
+Le lien est `https://…/#CODE`. Ce qui suit le `#` n'est jamais envoyé à l'hébergeur : la liste passe directement d'un navigateur à l'autre. Le format du code est décrit en tête de `codec.js`.
+
+## Liens IMDb
+
+Chaque film a un lien. Sans identifiant dans `imdb.js`, il ouvre la recherche IMDb sur le titre et l'année ; avec, il ouvre directement la fiche.
+
+`node outils/imdb.mjs` remplit `imdb.js` depuis les [données officielles d'IMDb](https://datasets.imdbws.com) (usage non commercial) et liste les cas à vérifier à la main.
+
+Pour un film absent d'IMDb, ajouter le nom du site et l'adresse de sa fiche dans `liens.js`.
+
+Pour contrôler ou corriger les fiches : ouvrir `outils/verif.html`. La page compare chaque film à sa fiche, puis produit un nouveau `imdb.js` à déposer dans le dossier. Le dossier `outils` n'a pas besoin d'être mis en ligne.
+
+## Ajouter une édition
+
+1. Ajouter les nouveaux films **à la fin** de `films.js`, sans réordonner ni supprimer de ligne.
+2. Dans `codec.js`, ajouter `2: <nouveau total>` à `EDITIONS` et passer `CURRENT` à `2`.
+3. Changer « 396 » dans les descriptions et les dates dans le pied de page de `index.html`.
+4. Lancer `node codec.test.js`, puis `node outils/imdb.mjs`.
+
+Les anciens codes et les listes déjà enregistrées restent lisibles.

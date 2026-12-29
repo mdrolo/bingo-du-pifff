@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bingo du PIFFF</title>
+<meta name="description" content="396 films passés par le festival. Coche ceux que tu as vus et compare avec tes amis.">
+<meta property="og:title" content="Bingo du PIFFF">
+<meta property="og:description" content="396 films passés par le festival. Coche ceux que tu as vus et compare avec tes amis.">
+<meta name="theme-color" content="#f6c500">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23f6c500' d='M0 0h16v16H0z'/%3E%3Cpath fill='%23b80018' d='M2 2h3v12H2zM11 2h3v12h-3z'/%3E%3Cpath fill='%231b1036' d='M6.500 2h3v12h-3z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="masthead">
+    <h1>Bingo du PIFFF</h1>
+    <p class="score" aria-live="polite"><span id="score">0</span><span class="total" id="total"></span></p>
+  </div>
+  <div id="wall" class="wall" aria-hidden="true"></div>
+  <p class="intro" id="intro">Combien de films passés par le festival as-tu vus ? Coche-les : ta liste reste dans ce navigateur.</p>
+  <section class="versus" id="versus" hidden aria-label="Comparaison">
+    <h2 id="versus-title"></h2>
+    <ul class="legend" id="legend"></ul>
+    <div class="row">
+      <button type="button" id="versus-close">Fermer la comparaison</button>
+      <button type="button" class="quiet" id="versus-replace">Remplacer ma liste par celle-ci</button>
+    </div>
+  </section>
+  <div class="row main-actions">
+    <button type="button" class="primary" id="open-share">Partager ma liste</button>
+    <button type="button" id="open-import">Entrer un code</button>
+  </div>
+</header>
+
+<div class="tools">
+  <input type="search" id="search" placeholder="Titre, cinéaste ou année" aria-label="Chercher un film" autocomplete="off">
+  <select id="filter" aria-label="Films affichés"></select>
+  <select id="sort" aria-label="Classement">
+    <option value="title">Par titre</option>
+    <option value="year">Par année</option>
+    <option value="director">Par cinéaste</option>
+  </select>
+</div>
+
+<main id="list"></main>
+
+<footer>
+  <p>Films projetés au PIFFF ou lors de ses événements associés de 2011 à 2026. En gras, le titre actuel ; entre parenthèses, le titre lors du passage au festival ; l'année est celle de production.</p>
+  <p><button type="button" class="quiet" id="reset">Tout décocher</button></p>
+</footer>
+
+<dialog id="share" aria-labelledby="share-title">
+  <form method="dialog"><h2 id="share-title">Partager ma liste</h2><button class="quiet">Fermer</button></form>
+  <label for="name">Ton prénom ou pseudo (facultatif)</label>
+  <input id="name" type="text" maxlength="20" autocomplete="nickname">
+  <div class="share-grid">
+    <canvas id="picture" width="1080" height="1350" role="img" aria-label="Image de ton score"></canvas>
+    <div>
+      <a class="button primary" id="whatsapp" target="_blank" rel="noopener">Envoyer sur WhatsApp</a>
+      <p id="link-help"></p>
+      <div class="row">
+        <button type="button" id="copy-link">Copier le lien</button>
+        <button type="button" id="send-picture">Partager l'image</button>
+      </div>
+      <label for="code">Code de sauvegarde</label>
+      <textarea id="code" readonly rows="3" spellcheck="false"></textarea>
+      <button type="button" id="copy-code">Copier le code</button>
+      <p>Ce code contient toute ta liste. Garde-le pour la retrouver sur un autre appareil.</p>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="import" aria-labelledby="import-title">
+  <form method="dialog"><h2 id="import-title">Entrer un code</h2><button class="quiet">Fermer</button></form>
+  <form id="import-form">
+    <label for="import-text">Colle un code, un lien ou le message reçu en entier</label>
+    <textarea id="import-text" rows="5" spellcheck="false" autocapitalize="off" autocorrect="off" aria-describedby="import-error"></textarea>
+    <p class="error" id="import-error" role="alert"></p>
+    <button class="primary">Voir cette liste</button>
+    <p>Ta liste n'est pas modifiée. Tu choisis ensuite de comparer ou de remplacer.</p>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" role="status" hidden><span></span><button type="button">Annuler</button></div>
+
+<script src="films.js"></script>
+<script src="imdb.js"></script>
+<script src="liens.js"></script>
+<script src="codec.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
