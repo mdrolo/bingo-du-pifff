@@ -27,6 +27,7 @@ Application web statique : chacun coche les films passés au festival (PIFFF) qu
 
 ## Git
 
-- `origin` lit Forgejo et pousse vers Forgejo et GitHub.
+- `origin` = Forgejo, pour le développement : `git push` lance les tests (`.forgejo/workflows/test.yml`).
+- `github` = production : `git push github main` teste puis publie sur GitHub Pages (`.github/workflows/pages.yml`). Ne le faire qu'avec l'accord explicite de l'utilisateur, après des tests réussis sur Forgejo.
 - Ne pas versionner le PDF scanné ni `outils/imdb-infos.js` (voir `.gitignore`).
 - Messages de commit en français.

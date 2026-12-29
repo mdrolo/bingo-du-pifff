@@ -1,0 +1,12 @@
+# Tests à chaque push sur Forgejo.
+# Tant que ce dossier existe, Forgejo ignore .github/workflows : pas de publication depuis ici.
+name: Tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: docker
+    container:
+      image: node:22-bookworm
+    steps:
+      - uses: actions/checkout@v4
+      - run: node codec.test.js

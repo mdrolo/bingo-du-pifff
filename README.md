@@ -6,6 +6,12 @@ Application web statique : pas de serveur, pas de compte, pas de dépendance, pa
 - **Mettre en ligne** : déposer le dossier sur n'importe quel hébergement statique en HTTPS. Les liens de partage ne fonctionnent qu'une fois la page en ligne ; ouverte depuis le disque, l'appli partage le code.
 - **Tester le format de code** : `node codec.test.js`
 
+## Du développement à la production
+
+1. Développer en local, vérifier dans le navigateur, lancer `node codec.test.js`.
+2. `git push` envoie sur Forgejo, qui relance les tests.
+3. `git push github main` met en production : GitHub relance les tests puis publie sur <https://mdrolo.github.io/bingo-du-pifff/>. Si les tests échouent, la version en ligne ne change pas.
+
 ## Partage
 
 Le lien est `https://…/#CODE`. Ce qui suit le `#` n'est jamais envoyé à l'hébergeur : la liste passe directement d'un navigateur à l'autre. Le format du code est décrit en tête de `codec.js`.
