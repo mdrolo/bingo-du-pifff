@@ -115,15 +115,23 @@ const Codec = (() => {
     return body.length < 3 + len || rank >= total || name === null ? null : { seen: seenFrom(rank, n, k), name };
   }
 
-  // Renvoie { seen, name } ou null si le code est incomplet ou altéré.
+  // Un défi s'ajoute au code après un point : CODE.217, où 217 est la position du film dans films.js.
+  const withFilm = (code, film) => `${code}.${film}`;
+
+  // Renvoie { seen, name }, plus film si le code porte un défi, ou null si le code est incomplet ou altéré.
   function decode(text) {
     const code = text.replace(/\s/g, "");
+    const defi = /^([0-9A-Za-z]+)\.(\d{1,4})$/.exec(code);
+    if (defi) {
+      const hit = decodeCurrent(defi[1]), film = Number(defi[2]);
+      return hit && film < EDITIONS[CURRENT] ? { ...hit, film } : hit;
+    }
     return decodeCurrent(code) || decodeFirst(code);
   }
 
   // Accepte un code seul, coupé par des espaces, un lien, ou un message WhatsApp entier.
   function find(text) {
-    const runs = (text.match(/[0-9A-Za-z-]{3,}/g) || []).sort((a, b) => b.length - a.length);
+    const runs = (text.match(/[0-9A-Za-z-]{3,}(?:\.\d{1,4}(?![0-9A-Za-z]))?/g) || []).sort((a, b) => b.length - a.length);
     for (const candidate of [text, ...runs]) {
       const hit = decode(candidate);
       if (hit) return hit;
@@ -131,7 +139,7 @@ const Codec = (() => {
     return null;
   }
 
-  return { encode, decode, find, cleanName, EDITIONS, CURRENT, NAME_MAX };
+  return { encode, decode, find, withFilm, cleanName, EDITIONS, CURRENT, NAME_MAX };
 })();
 
 if (typeof module !== "undefined") module.exports = { Codec };

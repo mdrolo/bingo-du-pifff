@@ -3,19 +3,24 @@ const TOTAL = FILMS.length;
 const KEY = "bingo-pifff";
 
 /* Sauvegarde locale */
-const me = { seen: new Set(), name: "" };
+const me = { seen: new Set(), name: "", defis: [] }; // défi : { film, name, theirs }, theirs = vu par l'ami
 let storageOk = true;
 function load() {
   me.seen = new Set();
   me.name = "";
+  me.defis = [];
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) || "{}");
     if (Array.isArray(raw.seen)) me.seen = new Set(raw.seen.filter((i) => Number.isInteger(i) && i >= 0 && i < TOTAL));
     me.name = Codec.cleanName(raw.name);
+    if (Array.isArray(raw.defis)) {
+      me.defis = raw.defis.filter((d) => d && Number.isInteger(d.film) && d.film >= 0 && d.film < TOTAL)
+        .map((d) => ({ film: d.film, name: Codec.cleanName(d.name), theirs: d.theirs === true }));
+    }
   } catch { /* stockage vide, illisible ou bloqué */ }
 }
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify({ seen: [...me.seen], name: me.name })); }
+  try { localStorage.setItem(KEY, JSON.stringify({ seen: [...me.seen], name: me.name, defis: me.defis })); }
   catch {
     if (storageOk) toast("Ce navigateur bloque l'enregistrement. Copie ton code avant de fermer la page.");
     storageOk = false;
@@ -23,7 +28,7 @@ function save() {
 }
 
 /* Liste */
-let friend = null; // { seen, name } pendant une comparaison
+let friend = null; // { seen, name, film } pendant une comparaison ; film : défi reçu avec la liste
 const fold = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ø/gi, "o").replace(/[’']/g, "'").toLowerCase();
 const films = FILMS.map(([title, shown, director, year], id) => ({ id, title, shown, director, year, text: fold(`${title} ${shown} ${director} ${year}`) }));
 const surname = (f) => f.director.split(",")[0].trim().split(" ").pop();
@@ -123,6 +128,7 @@ function duel() {
   return { both, mine, theirs, union, percent, verdict };
 }
 function renderScore() {
+  renderDefis();
   $("score").textContent = me.seen.size;
   $("total").textContent = `/ ${TOTAL}`;
   for (const f of films) {
@@ -146,11 +152,13 @@ function renderScore() {
     const empty = !me.seen.size;
     $("duel-affinity").classList.toggle("off", empty);
     $("versus-reply").hidden = empty;
+    renderInvite();
     $("verdict").textContent = empty ? "Coche les films que tu as vus : le duel se remplit au fur et à mesure." : d.verdict;
   }
 }
 
 function renderFrame() {
+  if (!friend) $("invite").hidden = true;
   document.body.classList.toggle("versus-on", !!friend);
   $("versus").hidden = !friend;
   $("intro").hidden = !!friend;
@@ -172,6 +180,7 @@ $("list").addEventListener("change", (e) => {
   save();
   if (friend) renderFrame();
   renderScore();
+  if (e.target.checked) cheer(id);
 });
 $("search").addEventListener("input", renderList);
 $("filter").addEventListener("change", renderList);
@@ -235,7 +244,9 @@ addEventListener("keydown", (e) => { if (e.key === "Escape") hidePoster(); });
 
 $("list").addEventListener("click", (e) => {
   if (!e.target.matches(".show-poster")) return;
-  const f = films[e.target.closest("li").querySelector("input").dataset.id];
+  showPoster(films[e.target.closest("li").querySelector("input").dataset.id]);
+});
+function showPoster(f) {
   const img = posterImage(f.id, `Affiche de ${f.title}`);
   $("poster-title").textContent = f.title;
   $("poster-status").textContent = "Chargement…";
@@ -245,7 +256,7 @@ $("list").addEventListener("click", (e) => {
   img.onload = () => { if (img.isConnected) { img.hidden = false; $("poster-status").textContent = ""; } };
   img.onerror = () => { if (img.isConnected) $("poster-status").textContent = "Affiche indisponible pour le moment."; };
   $("poster").showModal();
-});
+}
 // Toucher en dehors de l'affiche la ferme.
 $("poster").addEventListener("click", (e) => { if (e.target === $("poster")) $("poster").close(); });
 
@@ -290,7 +301,7 @@ function readHash() {
   const hash = location.hash.slice(1);
   if (!hash) return;
   const found = Codec.decode(hash);
-  if (found) friend = found;
+  if (found) receive(found);
   else toast("Ce lien est incomplet. Demande à la personne de te renvoyer son code.");
 }
 addEventListener("hashchange", () => { readHash(); render(); });
@@ -300,25 +311,143 @@ $("import-form").addEventListener("submit", (e) => {
   e.preventDefault();
   const found = Codec.find($("import-text").value);
   if (!found) { $("import-error").textContent = "Aucun code valide ici. Vérifie qu'il est complet et sans faute de frappe."; return; }
-  friend = found;
+  receive(found);
   $("import").close();
   render();
   scrollTo(0, 0);
+});
+
+/* Défis : un film à voir chacun de son côté, puis à cocher */
+const cited = (f) => `« ${f.title} » (${f.year})`;
+const findDefi = (film, name) => me.defis.find((d) => d.film === film && d.name === name);
+// Toute liste reçue passe ici : elle dit aussi si l'ami a vu les films de nos défis.
+function receive(found) {
+  const mine = found.name === me.name && found.seen.size === me.seen.size && [...found.seen].every((i) => me.seen.has(i));
+  if (mine) delete found.film; // son propre lien
+  friend = found;
+  const { film, name } = found;
+  // Réponse à un défi lancé sans nom, ou à plusieurs amis : elle prend sa place dans la liste.
+  if (film !== undefined && !findDefi(film, name) && me.defis.some((d) => d.film === film)) {
+    const open = findDefi(film, "");
+    if (open) open.name = name; else me.defis.push({ film, name, theirs: false });
+  }
+  if (!mine) for (const d of me.defis) if (d.name === name && (name || d.film === film)) d.theirs = found.seen.has(d.film);
+  save();
+}
+function renderInvite() {
+  const open = friend.film !== undefined && !findDefi(friend.film, friend.name);
+  $("invite").hidden = !open;
+  if (!open) return;
+  const f = films[friend.film];
+  $("invite-text").textContent = `${friend.name || "On"} te lance un défi : voir ${cited(f)}, de ${f.director}.${me.seen.has(f.id) ? " Tu l'as déjà vu !" : " Cap ou pas cap ?"}`;
+  $("invite-poster").hidden = !AFFICHES[f.id];
+}
+$("invite-poster").addEventListener("click", () => showPoster(films[friend.film]));
+$("invite-accept").addEventListener("click", () => {
+  me.defis.push({ film: friend.film, name: friend.name, theirs: friend.seen.has(friend.film) });
+  save();
+  render();
+  toast(me.seen.has(friend.film) ? "Défi déjà relevé !" : "Défi accepté. Coche le film quand tu l'auras vu.");
+});
+$("invite-refuse").addEventListener("click", () => {
+  delete friend.film;
+  if (location.hash) history.replaceState(null, "", location.hash.replace(/\.\d+$/, ""));
+  render();
+});
+
+function renderDefis() {
+  $("defis").hidden = !me.defis.length;
+  $("defis-list").replaceChildren(...me.defis.map((d) => {
+    const f = films[d.film], mine = me.seen.has(d.film), who = d.name || "ton ami";
+    const button = (textContent, onclick, className = "") => el("button", { type: "button", textContent, onclick, className });
+    const status = mine && d.theirs ? `Relevé à deux${d.name ? ` avec ${d.name}` : ""} !`
+      : mine ? `Vu par toi. ${d.name ? `Au tour de ${d.name}.` : "Au tour de ton ami."}`
+      : d.theirs ? `Vu par ${who}. À toi de jouer !`
+      : d.name ? `Avec ${d.name}. Personne ne l'a encore vu.` : "Défi lancé, en attente de réponse.";
+    const row = el("div", { className: "row" });
+    if (!mine) row.append(button("Je l'ai vu", () => { me.seen.add(d.film); save(); render(); cheer(d.film); }));
+    row.append(button(mine ? `Le dire à ${who}` : d.theirs ? "Répondre" : "Envoyer le défi", () => openShare(d)));
+    if (AFFICHES[d.film]) row.append(button("Affiche", () => showPoster(f), "quiet"));
+    row.append(button("Retirer", () => {
+      const at = me.defis.indexOf(d);
+      me.defis.splice(at, 1); save(); render();
+      toast("Défi retiré.", () => { me.defis.splice(at, 0, d); save(); render(); });
+    }, "quiet"));
+    for (const b of row.children) b.setAttribute("aria-label", `${b.textContent} : ${f.title}`);
+    return el("li", { className: mine && d.theirs ? "won" : "" }, el("p", {}, el("b", { textContent: f.title }), ` (${f.year})`, el("small", { textContent: status })), row);
+  }));
+}
+function cheer(film) {
+  const d = me.defis.find((x) => x.film === film);
+  if (d) toast(d.theirs ? "Défi relevé à deux !" : `Défi relevé ! Préviens ${d.name || "ton ami"} depuis « Défis en cours ».`);
+}
+
+/* Tirage au sort */
+let drawn = null, drawTimer;
+function draw() {
+  clearInterval(drawTimer);
+  const name = friend ? friend.name : "";
+  const pool = films.filter((f) => !me.seen.has(f.id) && !(friend && friend.seen.has(f.id)) && !findDefi(f.id, name));
+  const others = pool.filter((f) => f !== drawn);
+  const choice = others.length ? others : pool;
+  const pick = () => choice[Math.floor(Math.random() * choice.length)];
+  drawn = pick() || null;
+  $("draw-help").textContent = friend ? "Un film qu'aucun de vous deux n'a vu, tiré au sort." : "Un film que tu n'as pas encore vu, tiré au sort.";
+  $("draw-launch").textContent = name ? `Lancer le défi à ${name}` : "Lancer le défi à un ami";
+  $("draw-image").replaceChildren();
+  $("draw-details").replaceChildren();
+  $("draw-launch").hidden = $("draw-again").hidden = !drawn;
+  if (!drawn) { $("draw-film").textContent = "Plus rien à tirer au sort : tout est vu ou déjà en défi."; return; }
+  const reveal = () => {
+    clearInterval(drawTimer);
+    $("draw-ticket").removeAttribute("aria-busy");
+    $("draw-launch").disabled = false;
+    $("draw-film").textContent = drawn.title;
+    const { site, href } = filmLink(drawn);
+    $("draw-details").append(`${drawn.director}, ${drawn.year}. `, el("a", { href, target: "_blank", rel: "noopener noreferrer", textContent: site }));
+    if (AFFICHES[drawn.id]) $("draw-image").replaceChildren(posterImage(drawn.id, ""));
+  };
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return reveal();
+  // Les titres défilent un instant, sans être lus à voix haute ni charger d'affiche.
+  let turns = 10;
+  $("draw-ticket").setAttribute("aria-busy", "true");
+  $("draw-launch").disabled = true;
+  drawTimer = setInterval(() => { if (turns--) $("draw-film").textContent = pick().title; else reveal(); }, 70);
+}
+$("open-draw").addEventListener("click", () => { $("draw").showModal(); draw(); });
+$("draw-again").addEventListener("click", draw);
+$("draw").addEventListener("close", () => clearInterval(drawTimer));
+$("draw-launch").addEventListener("click", () => {
+  const d = { film: drawn.id, name: friend ? friend.name : "", theirs: false };
+  me.defis.push(d);
+  save();
+  render();
+  $("draw").close();
+  openShare(d);
 });
 
 /* Partage */
 // Un lien n'a de sens que si la page est en ligne, pas ouverte depuis le disque.
 const online = /^https?:$/.test(location.protocol) && !/^(localhost|127\.|\[::1\])/.test(location.hostname);
 let share = {};
-let duelShare = false; // le dialogue de partage montre le duel au lieu du score
+let shared = "score"; // ce que montre le dialogue de partage : "score", "duel" ou un défi
 function refreshShare() {
   const code = Codec.encode(me.seen, me.name);
   const n = me.seen.size;
   // Au retour de la page d'aide, l'adresse finit par index.html : inutile dans le lien.
-  const link = location.origin + location.pathname.replace(/\/index\.html$/, "/") + "#" + code;
+  const defi = typeof shared === "object" ? shared : null, isDuel = shared === "duel";
+  const sent = defi ? Codec.withFilm(code, defi.film) : code;
+  const link = location.origin + location.pathname.replace(/\/index\.html$/, "/") + "#" + sent;
   const boast = `J'ai vu ${n} film${n > 1 ? "s" : ""} sur ${TOTAL} au Bingo du PIFFF.`;
   share = { link, code, boast };
-  if (duelShare) {
+  if (defi) {
+    const f = films[defi.film], mine = me.seen.has(f.id);
+    share.boast = mine && defi.theirs ? `Défi relevé à deux : ${cited(f)}, de ${f.director}.`
+      : mine ? `Défi relevé : j'ai vu ${cited(f)}, de ${f.director}. À ton tour !`
+      : defi.theirs ? `Défi accepté : je dois encore voir ${cited(f)}, de ${f.director}.`
+      : `Je te lance un défi du Bingo du PIFFF : voir ${cited(f)}, de ${f.director}. Cap ou pas cap ?`;
+    share.text = online ? `${share.boast}\n${link}` : `${share.boast} Mon code à coller dans l'appli :\n${sent}`;
+  } else if (isDuel) {
     const d = duel();
     share.boast += ` ${friend.name || "L'autre liste"} : ${friend.seen.size}. En commun : ${d.both}, soit ${d.percent} % d'affinité.`;
     share.text = online ? `${share.boast}\nMa liste :\n${link}` : `${share.boast} Mon code à coller dans l'appli :\n${code}`;
@@ -327,23 +456,24 @@ function refreshShare() {
   $("whatsapp").href = "https://wa.me/?text=" + encodeURIComponent(share.text);
   $("copy-link").hidden = !online;
   $("link-help").textContent = online
-    ? duelShare ? `Le message contient un lien. En l'ouvrant, ${friend.name || "la personne"} voit le duel de son côté.`
+    ? defi ? `Le message contient un lien avec le défi et ta liste. ${defi.name || "Ton ami"} n'a qu'à l'ouvrir.`
+      : isDuel ? `Le message contient un lien. En l'ouvrant, ${friend.name || "la personne"} voit le duel de son côté.`
       : "Le message contient un lien. En l'ouvrant, tes amis voient ta liste et la comparent à la leur."
     : "La page n'est pas en ligne : le message contient ton code au lieu d'un lien.";
-  $("picture").setAttribute("aria-label", duelShare ? "Image du duel" : "Image de ton score");
-  if (duelShare) drawDuel(); else drawPicture();
+  $("picture").setAttribute("aria-label", defi ? "Image du défi" : isDuel ? "Image du duel" : "Image de ton score");
+  if (defi) drawDefi(defi); else if (isDuel) drawDuel(); else drawPicture();
 }
-async function openShare(isDuel) {
-  duelShare = isDuel;
-  $("share-title").textContent = isDuel ? $("versus-reply").textContent : "Partager ma liste";
+async function openShare(what) {
+  shared = what;
+  $("share-title").textContent = what === "duel" ? $("versus-reply").textContent : what === "score" ? "Partager ma liste" : what.name ? `Défi avec ${what.name}` : "Défi à un ami";
   $("name").value = me.name;
   $("share").showModal();
   refreshShare();
   await document.fonts.load('100px "League Gothic"').catch(() => {});
   refreshShare();
 }
-$("open-share").addEventListener("click", () => openShare(false));
-$("versus-reply").addEventListener("click", () => openShare(true));
+$("open-share").addEventListener("click", () => openShare("score"));
+$("versus-reply").addEventListener("click", () => openShare("duel"));
 $("name").addEventListener("input", () => { me.name = Codec.cleanName($("name").value); save(); refreshShare(); });
 
 async function copy(text, field, done) {
@@ -411,9 +541,34 @@ function drawDuel() {
   fit(d.verdict, 60, inner); g.fillText(d.verdict, W / 2, bar + 188);
   g.textAlign = "left";
 }
+function drawDefi(d) {
+  const f = films[d.film], mine = me.seen.has(f.id);
+  const { g, W, M, inner, bottom, color, font, fit } = drawWall((x) => (x === f ? "--blood" : me.seen.has(x.id) ? "--ink" : "--shelf"));
+  g.fillStyle = color("--blood"); g.font = font(130); g.fillText("Défi", M, bottom + 140);
+  g.textAlign = "right"; g.fillStyle = color("--ink");
+  const mood = mine && d.theirs ? "Relevé à deux\u00a0!" : mine ? "Relevé. À ton tour\u00a0!" : d.theirs ? "Accepté\u00a0!" : "Cap ou pas cap\u00a0?";
+  fit(mood, 90, inner - 250); g.fillText(mood, W - M, bottom + 140);
+  g.textAlign = "left";
+  // Titre sur deux lignes au plus, aussi grand que possible.
+  let lines, size = 150;
+  do {
+    g.font = font(size);
+    lines = [""];
+    for (const word of f.title.split(" ")) {
+      const last = lines[lines.length - 1], longer = last ? `${last} ${word}` : word;
+      if (last && g.measureText(longer).width > inner) lines.push(word); else lines[lines.length - 1] = longer;
+    }
+  } while ((lines.length > 2 || lines.some((l) => g.measureText(l).width > inner)) && (size -= 5) > 30);
+  lines.forEach((l, i) => g.fillText(l, M, bottom + 170 + size * (i + 1)));
+  const end = `${f.director}, ${f.year}`, names = [me.name, d.name].filter(Boolean).join(" et ");
+  fit(end, 60, names ? inner * 0.55 : inner); g.fillText(end, M, 1300);
+  g.textAlign = "right"; g.fillStyle = color("--blood");
+  fit(names, 60, inner * 0.4); g.fillText(names, W - M, 1300);
+  g.textAlign = "left";
+}
 $("send-picture").addEventListener("click", () => {
   $("picture").toBlob(async (blob) => {
-    const file = new File([blob], duelShare ? "bingo-pifff-duel.png" : "bingo-pifff.png", { type: "image/png" });
+    const file = new File([blob], shared === "score" ? "bingo-pifff.png" : shared === "duel" ? "bingo-pifff-duel.png" : "bingo-pifff-defi.png", { type: "image/png" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try { await navigator.share({ files: [file], text: share.text }); return; }
       catch (e) { if (e.name === "AbortError") return; }

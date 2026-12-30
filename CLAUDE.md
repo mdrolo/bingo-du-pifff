@@ -16,7 +16,7 @@ Application web statique : chacun coche les films passés au festival (PIFFF) qu
 
 ## Fichiers
 
-- `app.js` : liste, comparaison, partage, image du score.
+- `app.js` : liste, comparaison, défis, partage, images à partager. Un défi voyage après le code : `#CODE.217` (`Codec.withFilm`).
 - `aide.html` : mode d'emploi, données personnelles, mentions légales. À mettre à jour si l'appli stocke ou transmet autre chose, ou change d'hébergeur.
 - `imdb.js` : fiches IMDb. `liens.js` : films renvoyés vers un autre site.
 - `affiches.js` : affiches chargées depuis TMDB, au survol (souris, clavier) ou par le bouton « Affiche » (tactile). Rempli par `outils/affiches.mjs`. Aucune image ne doit se charger sans action du visiteur : `aide.html` le promet.

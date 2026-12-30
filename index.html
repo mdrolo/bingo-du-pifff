@@ -26,6 +26,14 @@
   </div>
   <div id="wall" class="wall" aria-hidden="true"></div>
   <p class="intro" id="intro">Combien de films passés par le festival as-tu vus ? Coche-les : ta liste reste dans ce navigateur.</p>
+  <section class="invite" id="invite" hidden aria-label="Défi reçu">
+    <p id="invite-text"></p>
+    <div class="row">
+      <button type="button" class="primary" id="invite-accept">Relever le défi</button>
+      <button type="button" id="invite-poster">Voir l'affiche</button>
+      <button type="button" class="quiet" id="invite-refuse">Non merci</button>
+    </div>
+  </section>
   <section class="versus" id="versus" hidden aria-label="Comparaison">
     <h2 id="versus-title"></h2>
     <div class="duel">
@@ -42,8 +50,13 @@
       <button type="button" class="quiet" id="versus-replace">Remplacer ma liste par celle-ci</button>
     </div>
   </section>
+  <section class="defis" id="defis" hidden aria-labelledby="defis-title">
+    <h2 id="defis-title">Défis en cours</h2>
+    <ul id="defis-list"></ul>
+  </section>
   <div class="row main-actions">
     <button type="button" class="primary" id="open-share">Partager ma liste</button>
+    <button type="button" id="open-draw">On regarde quoi ?</button>
     <button type="button" id="open-import">Entrer un code</button>
   </div>
 </header>
@@ -100,10 +113,23 @@
 
 <div id="hover-poster" class="hover-poster" aria-hidden="true" hidden></div>
 
+<dialog id="draw" aria-labelledby="draw-title">
+  <form method="dialog"><h2 id="draw-title">On regarde quoi ?</h2><button class="quiet">Fermer</button></form>
+  <p id="draw-help"></p>
+  <div class="ticket" id="draw-ticket" aria-live="polite">
+    <div class="poster-image" id="draw-image"></div>
+    <div><h3 id="draw-film"></h3><p id="draw-details"></p></div>
+  </div>
+  <div class="row">
+    <button type="button" class="primary" id="draw-launch"></button>
+    <button type="button" id="draw-again">Un autre film</button>
+  </div>
+</dialog>
+
 <dialog id="poster" aria-labelledby="poster-title">
   <form method="dialog"><h2 id="poster-title"></h2><button class="quiet">Fermer</button></form>
   <p id="poster-status" role="status"></p>
-  <div id="poster-image"></div>
+  <div class="poster-image" id="poster-image"></div>
 </dialog>
 
 <div id="toast" class="toast" role="status" hidden><span></span><button type="button">Annuler</button></div>

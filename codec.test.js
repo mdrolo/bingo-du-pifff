@@ -21,6 +21,15 @@ for (const s of cases) for (const name of ["", "Zoé 🧛"]) {
 // Code produit par le premier format : films 0, 5 et 395, nom « Zoé ».
 const first = Codec.find("0400-76WB-DXD6-ZGX9-6W6G");
 assert(first && same(first.seen, new Set([0, 5, 395])) && first.name === "Zoé");
+// Défi : la position d'un film après le code. Le code seul ne change pas.
+const list = pick(0.3), plainCode = Codec.encode(list, "Zoé");
+assert.equal(Codec.decode(plainCode).film, undefined);
+for (const film of [0, 217, n - 1]) for (const text of [Codec.withFilm(plainCode, film), `Cap ou pas cap ?\nhttps://exemple.fr/bingo/#${Codec.withFilm(plainCode, film)}`, `Mon code : ${Codec.withFilm(plainCode, film)}. À toi !`]) {
+  const hit = Codec.find(text);
+  assert(hit && same(hit.seen, list) && hit.name === "Zoé" && hit.film === film, text);
+}
+assert.equal(Codec.decode(Codec.withFilm(plainCode, n)).film, undefined, "un film inconnu est ignoré");
+assert.equal(Codec.decode(`${plainCode}x.12`), null);
 // Le contrôle laisse passer environ une faute de frappe sur 65 000.
 let missed = 0;
 const ref = Codec.encode(pick(0.3), "Marc");

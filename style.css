@@ -56,6 +56,26 @@ button:hover, .button:hover { background: var(--white); }
 .verdict { font-size: 1.1875rem; font-weight: 700; margin: 0 0 1rem; }
 .versus-on .main-actions .primary { background: var(--pale); color: var(--ink); }
 .versus-on .main-actions .primary:hover { background: var(--white); }
+.invite { margin-top: 1.25rem; padding: 1rem; background: var(--ink); color: var(--giallo); overflow-wrap: anywhere; }
+.invite p { margin: 0 0 .75rem; font: 400 1.75rem/1.1 "League Gothic", Impact, sans-serif; }
+.invite .primary { background: var(--blood); color: var(--white); border-color: var(--blood); }
+.invite .primary:hover { background: var(--white); color: var(--blood); }
+.invite .quiet:hover { color: var(--white); }
+.invite .quiet { color: inherit; }
+.invite :focus-visible { outline-color: var(--giallo); }
+.defis { margin-top: 1.25rem; }
+.defis h2 { font-size: 2.25rem; }
+.defis ul { list-style: none; margin: .5rem 0 0; padding: 0; }
+.defis li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1rem; padding: .5rem 0; border-top: 2px solid var(--ink); }
+.defis li > p { margin: 0; flex: 1 1 16rem; min-width: 0; overflow-wrap: anywhere; }
+.defis small { display: block; font-size: 1rem; }
+.defis .won small { color: var(--blood); font-weight: 700; }
+.ticket { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; margin-block: 1rem; min-height: 13.5rem; overflow-wrap: anywhere; }
+.ticket h3 { font-size: 2.25rem; }
+.ticket p { margin: .5rem 0 0; }
+.ticket a { color: inherit; font-weight: 700; text-underline-offset: .2em; }
+#draw { width: min(34rem, calc(100vw - 1.5rem)); }
+#draw > p { margin: .5rem 0 0; }
 .legend { list-style: none; display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; padding: 0; margin: .75rem 0; }
 .swatch { display: inline-block; width: .6rem; height: 1.1rem; margin-right: .5rem; vertical-align: -.15rem; }
 
@@ -80,7 +100,7 @@ main li { break-inside: avoid; margin-bottom: 2px; scroll-margin-top: 9rem; disp
 #poster h2 { font-size: 2rem; }
 #poster form { gap: 1rem; margin-bottom: .75rem; }
 #poster p { margin: 0; }
-#poster img { display: block; width: auto; max-width: 100%; height: auto; max-height: calc(100dvh - 10rem); margin-inline: auto; }
+.poster-image img { display: block; width: auto; max-width: 100%; height: auto; max-height: calc(100dvh - 10rem); margin-inline: auto; }
 .film { display: grid; grid-template-columns: 1.25rem 1fr auto; gap: .7rem; padding: .5rem .6rem; cursor: pointer; }
 .film > span { min-width: 0; overflow-wrap: anywhere; }
 .film .year { overflow-wrap: normal; }
@@ -92,6 +112,7 @@ main li { break-inside: avoid; margin-bottom: 2px; scroll-margin-top: 9rem; disp
 .film .year { font-variant-numeric: tabular-nums; }
 .film .also { font-weight: 700; }
 main li:has(input:checked) { background: var(--ink); color: var(--giallo); border-color: var(--ink); }
+main li:has(input:checked) .film:hover { background: none; }
 .film:has(input:focus-visible) { outline: 3px solid var(--blood); outline-offset: 1px; }
 .film input:focus-visible { outline: none; }
 .empty { font-size: 1.1875rem; padding-block: 2rem; }
