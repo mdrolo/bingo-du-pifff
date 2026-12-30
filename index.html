@@ -7,6 +7,13 @@
 <meta name="description" content="396 films passés par le festival. Coche ceux que tu as vus et compare avec tes amis.">
 <meta property="og:title" content="Bingo du PIFFF">
 <meta property="og:description" content="396 films passés par le festival. Coche ceux que tu as vus et compare avec tes amis.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mdrolo.github.io/bingo-du-pifff/">
+<meta property="og:image" content="https://mdrolo.github.io/bingo-du-pifff/apercu.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Bingo du PIFFF : et toi, tu en as vu combien ?">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f6c500">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23f6c500' d='M0 0h16v16H0z'/%3E%3Cpath fill='%23b80018' d='M2 2h3v12H2zM11 2h3v12h-3z'/%3E%3Cpath fill='%231b1036' d='M6.500 2h3v12h-3z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
@@ -21,8 +28,16 @@
   <p class="intro" id="intro">Combien de films passés par le festival as-tu vus ? Coche-les : ta liste reste dans ce navigateur.</p>
   <section class="versus" id="versus" hidden aria-label="Comparaison">
     <h2 id="versus-title"></h2>
+    <div class="duel">
+      <p><span class="who"><span class="swatch me"></span>Toi</span><b id="duel-me"></b></p>
+      <p class="affinity" id="duel-affinity"><span class="who">Affinité</span><b id="duel-percent"></b></p>
+      <p><span class="who"><span class="swatch them"></span><span id="duel-friend"></span></span><b id="duel-them"></b></p>
+    </div>
+    <div class="duel-bar" id="duel-bar" aria-hidden="true"><i class="swatch me"></i><i class="swatch both"></i><i class="swatch them"></i></div>
     <ul class="legend" id="legend"></ul>
+    <p class="verdict" id="verdict"></p>
     <div class="row">
+      <button type="button" class="primary" id="versus-reply"></button>
       <button type="button" id="versus-close">Fermer la comparaison</button>
       <button type="button" class="quiet" id="versus-replace">Remplacer ma liste par celle-ci</button>
     </div>

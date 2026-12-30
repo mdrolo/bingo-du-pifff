@@ -42,8 +42,20 @@ button:hover, .button:hover { background: var(--white); }
 .quiet:hover { background: none; color: var(--blood); }
 :focus-visible { outline: 3px solid var(--blood); outline-offset: 2px; }
 
-.versus { margin-top: 1.25rem; }
+.versus { margin-top: 1.25rem; overflow-wrap: anywhere; }
 .versus h2 { font-size: 2.25rem; }
+.duel { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 1rem; align-items: end; margin-top: 1rem; }
+.duel p { margin: 0; }
+.duel p:last-child { text-align: right; }
+.duel .who { display: block; font-weight: 700; overflow-wrap: anywhere; }
+.duel b { display: block; font: 400 clamp(3.5rem, 11vw, 7rem)/.95 "League Gothic", Impact, sans-serif; font-variant-numeric: tabular-nums; }
+.duel .affinity { text-align: center; color: var(--blood); }
+.duel .affinity.off { visibility: hidden; }
+.duel-bar { display: flex; height: 1.75rem; margin-top: .5rem; background: var(--shelf); }
+.duel-bar .swatch { height: auto; width: 0; margin: 0; flex: 0 1 0; }
+.verdict { font-size: 1.1875rem; font-weight: 700; margin: 0 0 1rem; }
+.versus-on .main-actions .primary { background: var(--pale); color: var(--ink); }
+.versus-on .main-actions .primary:hover { background: var(--white); }
 .legend { list-style: none; display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; padding: 0; margin: .75rem 0; }
 .swatch { display: inline-block; width: .6rem; height: 1.1rem; margin-right: .5rem; vertical-align: -.15rem; }
 
@@ -70,6 +82,8 @@ main li { break-inside: avoid; margin-bottom: 2px; scroll-margin-top: 9rem; disp
 #poster p { margin: 0; }
 #poster img { display: block; width: auto; max-width: 100%; height: auto; max-height: calc(100dvh - 10rem); margin-inline: auto; }
 .film { display: grid; grid-template-columns: 1.25rem 1fr auto; gap: .7rem; padding: .5rem .6rem; cursor: pointer; }
+.film > span { min-width: 0; overflow-wrap: anywhere; }
+.film .year { overflow-wrap: normal; }
 .film:hover { background: var(--pale); }
 .film input { appearance: none; width: 1.25rem; height: 1.25rem; min-height: 0; margin: .1rem 0 0; padding: 0; background: none; border: 2px solid currentColor; cursor: pointer; }
 .film input:checked { background: var(--blood) linear-gradient(var(--giallo), var(--giallo)) center / .45rem .45rem no-repeat; border-color: var(--giallo); }

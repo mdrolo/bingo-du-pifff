@@ -16,6 +16,8 @@ Application web statique : pas de serveur, pas de compte, pas de dépendance, pa
 
 Le lien est `https://…/#CODE`. Ce qui suit le `#` n'est jamais envoyé à l'hébergeur : la liste passe directement d'un navigateur à l'autre. Le format du code est décrit en tête de `codec.js`.
 
+L'aperçu affiché par WhatsApp vient des balises `og:` de `index.html`, qui contiennent l'adresse complète du site : à changer si le site déménage.
+
 ## Liens IMDb
 
 Chaque film a un lien. Sans identifiant dans `imdb.js`, il ouvre la recherche IMDb sur le titre et l'année ; avec, il ouvre directement la fiche.

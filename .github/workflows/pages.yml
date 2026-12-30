@@ -21,7 +21,7 @@ jobs:
       - name: Préparer le site (sans les tests, les outils ni la doc)
         run: |
           mkdir _site
-          cp -r $(ls *.html *.css *.js | grep -v '\.test\.js$') fonts _site/
+          cp -r $(ls *.html *.css *.js | grep -v '\.test\.js$') fonts apercu.png _site/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

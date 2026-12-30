@@ -107,6 +107,21 @@ const spines = films.map((f) => {
   return i;
 });
 const count = (test) => films.filter(test).length;
+const plural = (n) => (n > 1 ? "s" : "");
+// Affinité : part des films en commun parmi ceux que l'un ou l'autre a vus.
+function duel() {
+  const both = count(FILTERS.both), mine = count(FILTERS.mine), theirs = count(FILTERS.theirs);
+  const union = both + mine + theirs;
+  let percent = union ? Math.round((both / union) * 100) : 0;
+  if (both) percent = Math.max(1, both < union ? Math.min(99, percent) : 100);
+  const verdict = both && both === union ? "Listes identiques. Qui a copié sur l'autre\u00a0?"
+    : percent >= 50 ? "Âmes sœurs du bis."
+    : percent >= 30 ? "Vous avez dû partager le pop-corn."
+    : percent >= 15 ? "Vous avez sûrement fait la même file d'attente."
+    : both ? "Vous n'étiez pas souvent dans la même salle."
+    : "Vous n'étiez pas dans la même salle.";
+  return { both, mine, theirs, union, percent, verdict };
+}
 function renderScore() {
   $("score").textContent = me.seen.size;
   $("total").textContent = `/ ${TOTAL}`;
@@ -115,11 +130,23 @@ function renderScore() {
     spines[f.id].classList.toggle("them", !!friend && friend.seen.has(f.id));
   }
   if (friend) {
+    const d = duel();
     const line = (cls, n, label) => el("li", {}, el("span", { className: `swatch ${cls}` }), `${n} ${label}`);
     $("legend").replaceChildren(
-      line("both", count(FILTERS.both), "en commun"),
-      line("me", count(FILTERS.mine), "vus seulement par toi"),
-      line("them", count(FILTERS.theirs), friend.name ? `vus seulement par ${friend.name}` : "seulement dans l'autre liste"));
+      line("me", d.mine, `vu${plural(d.mine)} seulement par toi`),
+      line("both", d.both, "en commun"),
+      line("them", d.theirs, friend.name ? `vu${plural(d.theirs)} seulement par ${friend.name}` : "seulement dans l'autre liste"));
+    $("duel-me").textContent = me.seen.size;
+    $("duel-them").textContent = friend.seen.size;
+    $("duel-friend").textContent = friend.name || "L'autre liste";
+    $("duel-percent").textContent = `${d.percent}\u00a0%`;
+    const parts = [d.mine, d.both, d.theirs];
+    [...$("duel-bar").children].forEach((part, i) => { part.style.flexGrow = parts[i]; part.hidden = !parts[i]; });
+    // Une liste vide n'a rien à comparer ni à renvoyer.
+    const empty = !me.seen.size;
+    $("duel-affinity").classList.toggle("off", empty);
+    $("versus-reply").hidden = empty;
+    $("verdict").textContent = empty ? "Coche les films que tu as vus : le duel se remplit au fur et à mesure." : d.verdict;
   }
 }
 
@@ -129,8 +156,8 @@ function renderFrame() {
   $("intro").hidden = !!friend;
   const options = [["all", "Tous les films"], ["seen", "Vus"], ["unseen", "Pas encore vus"]];
   if (friend) {
-    const n = friend.seen.size;
-    $("versus-title").textContent = `${friend.name || "Cette liste"} : ${n} film${n > 1 ? "s" : ""} vu${n > 1 ? "s" : ""}. Toi : ${me.seen.size}.`;
+    $("versus-title").textContent = `Duel avec ${friendName()}`;
+    $("versus-reply").textContent = friend.name ? `Renvoyer ma liste à ${friend.name}` : "Renvoyer ma liste";
     options.push(["both", "En commun"], ["mine", "Seulement moi"], ["theirs", `Seulement ${friendName()}`], ["neither", "Ni l'un ni l'autre"]);
   }
   const previous = $("filter").value;
@@ -283,6 +310,7 @@ $("import-form").addEventListener("submit", (e) => {
 // Un lien n'a de sens que si la page est en ligne, pas ouverte depuis le disque.
 const online = /^https?:$/.test(location.protocol) && !/^(localhost|127\.|\[::1\])/.test(location.hostname);
 let share = {};
+let duelShare = false; // le dialogue de partage montre le duel au lieu du score
 function refreshShare() {
   const code = Codec.encode(me.seen, me.name);
   const n = me.seen.size;
@@ -290,22 +318,32 @@ function refreshShare() {
   const link = location.origin + location.pathname.replace(/\/index\.html$/, "/") + "#" + code;
   const boast = `J'ai vu ${n} film${n > 1 ? "s" : ""} sur ${TOTAL} au Bingo du PIFFF.`;
   share = { link, code, boast };
-  share.text = online ? `${boast} Et toi ?\n${link}` : `${boast} Mon code à coller dans l'appli :\n${share.code}`;
+  if (duelShare) {
+    const d = duel();
+    share.boast += ` ${friend.name || "L'autre liste"} : ${friend.seen.size}. En commun : ${d.both}, soit ${d.percent} % d'affinité.`;
+    share.text = online ? `${share.boast}\nMa liste :\n${link}` : `${share.boast} Mon code à coller dans l'appli :\n${code}`;
+  } else share.text = online ? `${boast} Et toi ?\n${link}` : `${boast} Mon code à coller dans l'appli :\n${share.code}`;
   $("code").value = share.code;
   $("whatsapp").href = "https://wa.me/?text=" + encodeURIComponent(share.text);
   $("copy-link").hidden = !online;
   $("link-help").textContent = online
-    ? "Le message contient un lien. En l'ouvrant, tes amis voient ta liste et la comparent à la leur."
+    ? duelShare ? `Le message contient un lien. En l'ouvrant, ${friend.name || "la personne"} voit le duel de son côté.`
+      : "Le message contient un lien. En l'ouvrant, tes amis voient ta liste et la comparent à la leur."
     : "La page n'est pas en ligne : le message contient ton code au lieu d'un lien.";
-  drawPicture();
+  $("picture").setAttribute("aria-label", duelShare ? "Image du duel" : "Image de ton score");
+  if (duelShare) drawDuel(); else drawPicture();
 }
-$("open-share").addEventListener("click", async () => {
+async function openShare(isDuel) {
+  duelShare = isDuel;
+  $("share-title").textContent = isDuel ? $("versus-reply").textContent : "Partager ma liste";
   $("name").value = me.name;
   $("share").showModal();
   refreshShare();
   await document.fonts.load('100px "League Gothic"').catch(() => {});
   refreshShare();
-});
+}
+$("open-share").addEventListener("click", () => openShare(false));
+$("versus-reply").addEventListener("click", () => openShare(true));
 $("name").addEventListener("input", () => { me.name = Codec.cleanName($("name").value); save(); refreshShare(); });
 
 async function copy(text, field, done) {
@@ -315,7 +353,8 @@ async function copy(text, field, done) {
 $("copy-code").addEventListener("click", () => copy(share.code, $("code"), "Code copié."));
 $("copy-link").addEventListener("click", () => copy(share.link, $("code"), "Lien copié."));
 
-function drawPicture() {
+// Fond, titre et mur de films, communs aux deux images. shade(film) donne le nom d'une couleur de style.css.
+function drawWall(shade) {
   const c = $("picture"), g = c.getContext("2d"), W = c.width, M = 70, inner = W - 2 * M;
   const css = getComputedStyle(document.documentElement);
   const color = (name) => css.getPropertyValue(name).trim();
@@ -327,11 +366,15 @@ function drawPicture() {
   fit("Bingo du PIFFF", 240, inner); g.fillText("Bingo du PIFFF", M, 235);
   const cols = 44, rows = TOTAL / cols, top = 300, gap = 4, w = (inner - gap * (cols - 1)) / cols, h = 52;
   films.forEach((f) => {
-    g.fillStyle = color(me.seen.has(f.id) ? "--blood" : "--shelf");
+    g.fillStyle = color(shade(f));
     g.fillRect(M + (f.id % cols) * (w + gap), top + Math.floor(f.id / cols) * (h + gap), w, h);
   });
   const bottom = top + Math.ceil(rows) * (h + gap);
   g.fillStyle = color("--ink"); g.fillRect(M, bottom, inner, 12);
+  return { g, W, M, inner, bottom, color, font, fit };
+}
+function drawPicture() {
+  const { g, W, M, bottom, color, font, fit } = drawWall((f) => (me.seen.has(f.id) ? "--blood" : "--shelf"));
   g.fillStyle = color("--blood"); g.font = font(420);
   g.fillText(me.seen.size, M - 8, bottom + 400);
   const x = M + g.measureText(me.seen.size).width + 24;
@@ -339,9 +382,38 @@ function drawPicture() {
   fit(`films vus sur ${TOTAL}`, 100, W - M - x); g.fillText(`films vus sur ${TOTAL}`, x, bottom + 400);
   if (me.name) { fit(me.name, 130, W - M - x); g.fillText(me.name, x, bottom + 280); }
 }
+function drawDuel() {
+  const d = duel();
+  const { g, W, M, inner, bottom, color, font, fit } = drawWall((f) => {
+    const mine = me.seen.has(f.id), theirs = friend.seen.has(f.id);
+    return mine && theirs ? "--blood" : mine ? "--ink" : theirs ? "--white" : "--shelf";
+  });
+  // Trois colonnes : moi à gauche, l'affinité au centre, l'autre à droite.
+  const cols = [["left", M], ["center", W / 2], ["right", W - M]];
+  const write = (texts, size, y, max, paint) => texts.forEach((text, i) => {
+    g.fillStyle = color(paint[i]);
+    fit(text, size, max);
+    g.textAlign = cols[i][0];
+    g.fillText(text, cols[i][1], y);
+  });
+  const paint = ["--ink", "--blood", "--ink"];
+  write([me.name || "Moi", "Affinité", friend.name || "L'autre liste"], 72, bottom + 95, 310, paint);
+  write([String(me.seen.size), `${d.percent}\u00a0%`, String(friend.seen.size)], 210, bottom + 285, 360, paint);
+  let x = M;
+  const bar = bottom + 320;
+  for (const [n, shade] of [[d.mine, "--ink"], [d.both, "--blood"], [d.theirs, "--white"]]) {
+    const w = (inner * n) / d.union;
+    g.fillStyle = color(shade); g.fillRect(x, bar, w, 48);
+    x += w;
+  }
+  write([`${d.mine} à part`, `${d.both} en commun`, `${d.theirs} à part`], 54, bar + 108, 310, paint);
+  g.fillStyle = color("--ink"); g.textAlign = "center";
+  fit(d.verdict, 60, inner); g.fillText(d.verdict, W / 2, bar + 188);
+  g.textAlign = "left";
+}
 $("send-picture").addEventListener("click", () => {
   $("picture").toBlob(async (blob) => {
-    const file = new File([blob], "bingo-pifff.png", { type: "image/png" });
+    const file = new File([blob], duelShare ? "bingo-pifff-duel.png" : "bingo-pifff.png", { type: "image/png" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try { await navigator.share({ files: [file], text: share.text }); return; }
       catch (e) { if (e.name === "AbortError") return; }

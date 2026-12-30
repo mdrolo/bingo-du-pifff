@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Source de apercu.png : capturer en 1200 × 630</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+  body { width: 1200px; height: 630px; overflow: hidden; padding: 40px 60px; }
+  h1 { font-size: 220px; text-align: center; white-space: nowrap; }
+  .wall { grid-template-columns: repeat(44, 1fr); gap: 4px; margin-top: 46px; padding-bottom: 4px; }
+  .wall i { height: 44px; }
+  p { font: 96px/1 "League Gothic", Impact, sans-serif; text-align: center; color: var(--blood); margin: 22px 0 0; }
+</style>
+</head>
+<body class="versus-on">
+<h1>Bingo du PIFFF</h1>
+<div class="wall" id="wall"></div>
+<p>Et toi, tu en as vu combien ?</p>
+<script>
+  // Répartition fixe, pour obtenir la même image à chaque capture.
+  let n = 7;
+  for (let i = 0; i < 176; i++) {
+    n = (n * 75 + 74) % 65537;
+    const box = document.createElement("i");
+    box.className = ["", "me", "them", "me them", ""][n % 5];
+    document.getElementById("wall").append(box);
+  }
+</script>
+</body>
+</html>

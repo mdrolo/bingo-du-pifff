@@ -20,6 +20,7 @@ Application web statique : chacun coche les films passés au festival (PIFFF) qu
 - `aide.html` : mode d'emploi, données personnelles, mentions légales. À mettre à jour si l'appli stocke ou transmet autre chose, ou change d'hébergeur.
 - `imdb.js` : fiches IMDb. `liens.js` : films renvoyés vers un autre site.
 - `affiches.js` : affiches chargées depuis TMDB, au survol (souris, clavier) ou par le bouton « Affiche » (tactile). Rempli par `outils/affiches.mjs`. Aucune image ne doit se charger sans action du visiteur : `aide.html` le promet.
+- `apercu.png` : image d'aperçu des liens (WhatsApp, réseaux), la même pour tous. Source : `outils/apercu.html`, à capturer en 1200 × 630.
 - `outils/` : association et vérification des fiches IMDb, inutile en ligne.
 
 ## Vérifier
